@@ -1,0 +1,59 @@
+name: 每日发布 · 微信公众号
+
+on:
+  schedule:
+    # 北京时间 20:00 发布，21:17 检查当天是否漏发。
+    - cron: '0 12 * * *'
+    - cron: '17 13 * * *'
+  workflow_dispatch: {}  # 手动运行只做检查，不上传文章。
+
+concurrency:
+  group: daily-article
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.repository_id == '1513714955' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      status: ${{ steps.article.outputs.status }}
+    steps:
+      - name: 读取公开目录及发表记录
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          path: site
+      - name: 只读获取已核对的稿件
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: xiu35909-arch/My-Posts-Queue
+          ref: d87fa5043edfec9845ea2457975ad58cf563a6e9
+          ssh-key: ${{ secrets.QUEUE_READ_KEY }}
+          persist-credentials: false
+          path: queue
+      - name: 校验图文，按北京时间每日最多发布一篇
+        id: article
+        working-directory: site
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python3 .github/publish.py
+
+  finish:
+    needs: publish
+    if: github.event_name == 'schedule' && needs.publish.outputs.status == 'complete'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+    steps:
+      - name: 全部发布后停用定时任务
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/publish.yml/disable"
