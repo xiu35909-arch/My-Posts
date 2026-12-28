@@ -33,8 +33,11 @@ def publish(now, preview):
     today = now.date().isoformat()
     dates = git("log", "--format=%(trailers:key=Published-CST,valueonly)", "--", "articles").split()
     check(len(dates) == count and sorted(set(dates), reverse=True) == dates, "Check publication history")
-    if not preview and (today <= dates[0] or now.hour < 20):
-        return "skipped"
+    if not preview:
+        if today <= dates[0]:
+            return "already_published"
+        if now.hour < 20:
+            return "too_early"
 
     post = posts[count]
     folder = post["folder"]
@@ -74,7 +77,20 @@ def publish(now, preview):
 
 
 if __name__ == "__main__":
-    status = publish(datetime.now(ZoneInfo("Asia/Shanghai")), os.environ["GITHUB_EVENT_NAME"] != "schedule")
-    print(status)
+    now = datetime.now(ZoneInfo("Asia/Shanghai"))
+    scheduled = os.environ["GITHUB_EVENT_NAME"] == "schedule"
+    preview = not scheduled and os.getenv("PUBLISH_TODAY") != "true"
+    status = publish(now, preview)
+    result = {
+        "already_published": "今天已发布，跳过重复任务",
+        "too_early": "尚未到今天 20:00，未发布",
+        "published": "已发布并核对远端提交",
+        "complete": "全部 8 篇已发布",
+        "preview": "仅预览，未发布",
+    }[status]
+    message = f"北京时间 {now:%Y-%m-%d %H:%M} · {result}"
+    print(message)
+    with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+        print(message, file=summary)
     with open(os.environ["GITHUB_OUTPUT"], "a") as output:
         print("status=" + status, file=output)
