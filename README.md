@@ -4,6 +4,7 @@
 
 | 微信首发 | 主题 | 文章 | 来源 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-21 | 产品评测 | [为什么网上博主们分享的 AI 看着都很牛，却大多没了后续？](articles/07-beyond-the-demo/README.md) | [原文](https://mp.weixin.qq.com/s/JNZdXQU6LuLSdY00qA_BjQ) |
 | 2026-12-08 | 模型实测 | [93条实测数据扒完16个大模型：做3D交互网页选 GPT-6.2 Sol / Kimi K3.1 Pro，SVG动画几乎全军覆没](articles/06-model-benchmark/README.md) | [原文](https://mp.weixin.qq.com/s/7B_5P7E6CXTiKt-G6AHhGg) |
 | 2026-11-29 | 提示词 | [别再用大白话跟 AI 聊天了，真正拉开差距的往往是这几个词](articles/05-prompt-vocabulary/README.md) | [原文](https://mp.weixin.qq.com/s/JFK324yoTZ2_bz-1eOR-oA) |
 | 2026-11-29 | 多智能体 | [不用魔法，不用复杂配置：我用 Grok Bot 一句话搭出了一支各司其职的 AI 团队 ！](articles/04-grok-bot-team/README.md) | [原文](https://mp.weixin.qq.com/s/5_JCgF_VjzV5DxmxtS9i2A) |
